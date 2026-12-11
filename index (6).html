@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>MatchTime</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0a0f1e;--card:rgba(255,255,255,.06);--ln:rgba(255,255,255,.1);--tx:#f1f4ff;--mu:#8d98b8;--ac:#2ee59d;--a2:#4f8cff;--lv:#ff4d5e;--sh:0 8px 28px rgba(0,0,0,.35)}
+[data-theme=light]{--bg:#f2f5fb;--card:#fff;--ln:rgba(15,30,70,.09);--tx:#0e1630;--mu:#667391;--ac:#0fb97a;--a2:#2f6bff;--sh:0 8px 22px rgba(30,50,110,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:0 14px calc(90px + env(safe-area-inset-bottom));
+background:radial-gradient(900px 420px at 0 -8%,rgba(46,229,157,.16),transparent 60%),radial-gradient(800px 420px at 100% 0,rgba(79,140,255,.18),transparent 55%),var(--bg) fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;padding:18px 2px 12px}
+.hero h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}.hero p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.ib{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--ln);font-size:17px}
+.card,.mc,.row,.note,.tile{background:var(--card);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
+.mc{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;position:relative}
+.mc .t{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:10px;gap:8px}
+.mc .b{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:600;font-size:13px;min-width:0}
+.cr,.ini{width:42px;height:42px;display:grid;place-items:center}.cr img{width:100%;height:100%;object-fit:contain}
+.ini{border-radius:50%;background:linear-gradient(135deg,var(--a2),var(--ac));color:#fff;font-weight:800}
+.big .cr,.big .ini{width:64px;height:64px}
+.mid{text-align:center;min-width:64px}.sc{font-size:27px;font-weight:800}.hm{font-size:21px;font-weight:800}.dd{font-size:11px;color:var(--mu)}
+.pill{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--ln)}
+.pill.live{background:rgba(255,77,94,.16);color:var(--lv);animation:p 1.6s infinite}.pill.soon{color:var(--ac)}
+@keyframes p{50%{opacity:.55}}
+.mc .v{margin-top:8px;font-size:12px;color:var(--mu)}.st{position:absolute;right:12px;bottom:10px;font-size:14px}
+.sect{margin:16px 2px 8px;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:3px;margin:4px 0 14px}
+.seg button{flex:1;padding:8px 4px;border-radius:11px;font-size:13px;font-weight:600;color:var(--mu)}
+.seg .on{background:linear-gradient(135deg,var(--a2),var(--ac));color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:16px 10px;text-align:center;font-weight:600;font-size:14px}.tile i{display:block;font-size:30px;font-style:normal;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;margin-bottom:8px}.row b{flex:1;font-weight:600}
+.row .cr,.row .ini{width:30px;height:30px;font-size:13px}
+.btn{display:block;width:100%;padding:12px;border-radius:14px;font-weight:700;background:var(--card);border:1px solid var(--ln);margin-top:8px}
+.btn.p{background:linear-gradient(135deg,var(--a2),var(--ac));color:#fff;border:0}
+.note{padding:14px;margin:10px 0}.note p{margin:6px 0;color:var(--mu);font-size:13px}.ok{color:var(--ac)}.wr{color:#ffb020}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:13px}
+.chip button{width:22px;height:22px;border-radius:50%;background:var(--ln)}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}.empty i{display:block;font-size:44px;font-style:normal}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pl div{padding:7px 10px;background:var(--card);border:1px solid var(--ln);border-radius:12px;font-size:13px}.pl b{color:var(--ac);margin-right:6px}
+.pg{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}.pg span{color:var(--mu);font-size:13px}
+.tz{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tz button{padding:10px 0;border-radius:14px;background:var(--card);border:1px solid var(--ln);font-weight:700}
+.tz button small{display:block;font-size:10px;color:var(--mu);font-weight:500}.tz .on{background:linear-gradient(135deg,var(--a2),var(--ac));color:#fff}.tz .on small{color:#fff}
+.sk{height:104px;border-radius:18px;margin-bottom:10px;background:linear-gradient(90deg,var(--card),var(--ln),var(--card));background-size:200% 100%;animation:s 1.3s infinite}
+@keyframes s{to{background-position:-200% 0}}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--ln)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mu);font-weight:600}nav i{font-style:normal;font-size:20px}nav .on{color:var(--ac)}
+.rk{display:grid;grid-template-columns:26px 30px minmax(0,1fr) 26px 34px 34px;align-items:center;gap:8px;padding:8px 12px;margin-bottom:6px;border-radius:14px;background:var(--card);border:1px solid var(--ln);border-left:4px solid var(--c,transparent);font-size:13px}
+.rk .n{color:var(--mu);font-weight:700;text-align:center}.rk .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .x{text-align:center;color:var(--mu)}.rk .p{text-align:center;font-weight:800;color:var(--ac)}
+.rk.h{background:none;border-color:transparent;font-size:11px;font-weight:700;color:var(--mu);padding-top:0;padding-bottom:0}
+.rk .cr,.rk .ini{width:26px;height:26px;font-size:11px}
+.nw{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.nw img{display:block;width:100%;height:170px;object-fit:cover;background:var(--ln)}.nw.big img{height:210px}
+.nb{padding:10px 12px 12px}.nb b{display:block;font-size:15px;line-height:1.3;margin:4px 0}.nb p{margin:0;color:var(--mu);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nt{font-size:11px;color:var(--mu)}
+.art img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin-bottom:12px}.art h2{font-size:19px;line-height:1.3;margin:6px 0 10px}.art p{line-height:1.5;font-size:15px;margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}#toast.s{opacity:1}
+</style></head><body>
+<main id="v"></main>
+<nav id="nav"></nav><div id="toast"></div>
+<script>
+"use strict";
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+const dark=(tg&&tg.colorScheme?tg.colorScheme:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")==="dark";
+document.documentElement.dataset.theme=dark?"dark":"light";
+try{tg.setHeaderColor(dark?"#0a0f1e":"#f2f5fb");tg.setBackgroundColor(dark?"#0a0f1e":"#f2f5fb")}catch(e){}
+const BASE="https://site.api.espn.com/apis/site/v2/sports/soccer",PROXY="https://api.allorigins.win/raw?url=";
+const LG=[["CL","uefa.champions","🏆 Лига чемпионов"],["EL","uefa.europa","🇪🇺 Лига Европы"],["ECL","uefa.europa.conf","🥇 Лига конференций"],["BL1","ger.1","🇩🇪 Бундеслига"],["PL","eng.1","🇬🇧 АПЛ"],["PD","esp.1","🇪🇸 Ла Лига"],["SA","ita.1","🇮🇹 Серия А"],["FL1","fra.1","🇫🇷 Лига 1"],["WE",["fifa.world","uefa.euro"],"🌎 Чемпионат Мира/Европы"]];
+const EXTRA={"fifa.friendly":"🤝 Товарищеские","uefa.nations":"🇪🇺 Лига наций","fifa.worldq.uefa":"🌎 Отбор к ЧМ"};
+const TT={"fifa.world":"🌎 Чемпионат мира","uefa.euro":"🇪🇺 Чемпионат Европы"};LG.forEach(l=>typeof l[1]=="string"&&(TT[l[1]]=l[2]));Object.assign(TT,EXTRA);
+const RK=LG.flatMap(l=>typeof l[1]=="string"?[[l[1],l[2]]]:l[1].map(s=>[s,TT[s]]));
+const SLUGS=Object.keys(TT),CO={EN:["🇬🇧 Англия","eng.1","England"],ES:["🇪🇸 Испания","esp.1","Spain"],DE:["🇩🇪 Германия","ger.1","Germany"],IT:["🇮🇹 Италия","ita.1","Italy"],FR:["🇫🇷 Франция","fra.1","France"]};
+const OT={EU:"🌍 Другие клубы Европы",NT:"🌎 Все сборные"},CUPS=["uefa.champions","uefa.europa","uefa.europa.conf"],NAT=["fifa.world","uefa.euro","fifa.friendly","uefa.nations","fifa.worldq.uefa"];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const p2=n=>String(n).padStart(2,"0"),WD=["вс","пн","вт","ср","чт","пт","сб"];
+/* ---------- состояние (CloudStorage Telegram + localStorage) ---------- */
+let S={tz:null,asked:false,matches:[],teams:{},sync:"",ts:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("mt")||"{}"))}catch(e){}
+const cloud=tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")?tg.CloudStorage:null;
+function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem("mt",j)}catch(e){}
+ if(cloud){const ch=j.match(/[\s\S]{1,3500}/g);cloud.setItem("c",String(ch.length));ch.forEach((x,i)=>cloud.setItem("p"+i,x))}}
+if(cloud)cloud.getItem("c",(e,n)=>{n=+n;if(e||!n)return;cloud.getItems([...Array(n)].map((_,i)=>"p"+i),(e2,o)=>{try{const c=JSON.parse([...Array(n)].map((_,i)=>o["p"+i]).join(""));if(c.ts>S.ts){S=Object.assign(S,c);draw(true)}}catch(x){}})});
+/* ---------- время ---------- */
+const dev=()=>-new Date().getTimezoneOffset(),off=()=>S.tz==null?dev():Math.round(S.tz*60);
+const sh=d=>new Date(new Date(d).getTime()+off()*6e4),hhmm=u=>{const d=sh(u);return p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())};
+const day=d=>Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+function dlabel(u){const d=sh(u),n=Math.round((day(d)-day(sh(Date.now())))/864e5);return n==0?"сегодня":n==1?"завтра":n==-1?"вчера":WD[d.getUTCDay()]+", "+p2(d.getUTCDate())+"."+p2(d.getUTCMonth()+1)}
+const tzl=()=>{const o=off(),a=Math.abs(o);return"UTC"+(o<0?"-":"+")+Math.floor(a/60)+(a%60?":"+p2(a%60):"")};
+/* ---------- данные ESPN ---------- */
+class Unav extends Error{}
+const MT=new Map(),cache=new Map(),dead={};
+async function get(u){try{return await fetch(u)}catch(e){try{return await fetch(PROXY+encodeURIComponent(u))}catch(x){throw e}}}
+const CDN="https://a.espncdn.com/i/teamlogos/soccer/500/",logoOf=t=>(t.logo)||(t.logos&&t.logos[0]&&t.logos[0].href)||(t.id?CDN+t.id+".png":"");
+const parse=(e,slug)=>{const c=e.competitions[0],cs=c.competitors||[],h=cs.find(x=>x.homeAway=="home")||cs[0],a=cs.find(x=>x.homeAway=="away")||cs[cs.length-1],t=e.status&&e.status.type||{},n=x=>x.shortDisplayName||x.displayName||"?";
+ return{id:String(e.id),utc:e.date,state:t.state,name:t.name||"",clock:(e.status||{}).displayClock||"",home:n(h.team),away:n(a.team),hid:String(h.team.id||""),aid:String(a.team.id||""),hl:logoOf(h.team),al:logoOf(a.team),hs:h.score,as:a.score,venue:(c.venue||{}).fullName||"",lg:TT[slug]||"",slug}};
+async function league(slug){const c=cache.get(slug);if(c&&c.u>Date.now())return c.v;
+ const f=d=>d.toISOString().slice(0,10).replace(/-/g,""),r0=f(new Date(Date.now()-5*864e5))+"-"+f(new Date(Date.now()+21*864e5)),u=`${BASE}/${slug}/scoreboard`;let r=null,last;
+ for(const q of[`?dates=${r0}&limit=300`,`?dates=${r0}`,""]){const x=await get(u+q);if(x.ok){r=x;break}if(![400,404].includes(x.status))throw Error("HTTP "+x.status);last=x.status}
+ if(!r)throw new Unav(slug+": HTTP "+last);
+ const v=((await r.json()).events||[]).filter(e=>e.competitions&&e.competitions.length).map(e=>parse(e,slug));v.forEach(m=>MT.set(m.id,m));
+ cache.set(slug,{u:Date.now()+(v.some(m=>m.state=="in")?6e4:18e4),v});return v}
+async function all(){const s=SLUGS.filter(x=>(dead[x]||0)<Date.now()),r=await Promise.allSettled(s.map(league)),seen=new Set(),o=[];
+ r.forEach((x,i)=>{if(x.status!="fulfilled"){if(x.reason instanceof Unav)dead[s[i]]=Date.now()+18e4;return}x.value.forEach(m=>{if(!seen.has(m.id)){seen.add(m.id);o.push(m)}})});return o}
+async function multi(s){const r=await Promise.allSettled([].concat(s).map(league)),ok=r.filter(x=>x.status=="fulfilled");if(!ok.length)throw r[0].reason;return ok.flatMap(x=>x.value)}
+const stC=new Map(),SBASE="https://site.api.espn.com/apis/v2/sports/soccer";
+const sv=(st,...k)=>{for(const x of k)if(st[x]!=null&&!isNaN(st[x]))return st[x];return null};
+async function standings(slug,force){const c=stC.get(slug);if(c&&c.u>Date.now()&&!force)return c.v;
+ const r=await get(`${SBASE}/${slug}/standings`);if(!r.ok)throw new Unav(slug+": HTTP "+r.status);
+ const j=await r.json(),out=[];
+ const walk=n=>{const es=(n.standings&&n.standings.entries)||[];
+  if(es.length){const rows=es.map(e=>{const st={};(e.stats||[]).forEach(s=>{const v=s.value!=null?s.value:parseFloat(String(s.displayValue).replace("+",""));[s.name,s.abbreviation].forEach(k=>k&&!(k in st)&&(st[k]=v))});
+    const t=e.team||{},col=(e.note||{}).color||"";
+    return{id:String(t.id||""),name:t.shortDisplayName||t.displayName||"?",logo:logoOf(t),rank:sv(st,"rank"),gp:sv(st,"gamesPlayed","GP"),gd:sv(st,"pointDifferential","GD"),pts:sv(st,"points","P","PTS"),color:/^#[0-9a-f]{3,8}$/i.test(col)?col:""}});
+   if(rows.every(r=>r.rank!=null))rows.sort((a,b)=>a.rank-b.rank);else{rows.sort((a,b)=>(b.pts||0)-(a.pts||0)||(b.gd||0)-(a.gd||0));rows.forEach((r,i)=>r.rank=i+1)}
+   out.push({name:n.name||"",rows})}
+  (n.children||[]).forEach(walk)};
+ walk(j);if(!out.length)throw new Unav(slug+": пусто");
+ const v={v:out,t:Date.now()};stC.set(slug,{u:Date.now()+6e4,v});return v}
+const NB="https://site.api.espn.com/apis/site/v2/sports/soccer",trC=new Map();let NL=[],newsT=0,newsN=15;
+const ago=t=>{if(!t)return"";const m=Math.max(1,Math.round((Date.now()-t)/6e4));if(m<60)return m+" мин назад";const h=Math.round(m/60);if(h<24)return h+" ч назад";const d=sh(t);return p2(d.getUTCDate())+"."+p2(d.getUTCMonth()+1)};
+async function tr(t){if(!t)return"";if(trC.has(t))return trC.get(t);
+ try{const o=await Promise.race([(async()=>{const r=await get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q="+encodeURIComponent(t));const j=await r.json();return j[0].map(x=>x[0]).join("")||t})(),new Promise((_,j)=>setTimeout(j,5000))]);trC.set(t,o);return o}catch(e){return t}}
+const trItem=async a=>{if(a.tt!=null)return;const[x,y]=await Promise.all([tr(a.title),tr(a.desc)]);a.tt=x;a.td=y};
+async function newsList(){if(NL.length&&Date.now()-newsT<3e5)return NL;
+ const slugs=[...new Set(RK.map(x=>x[0]).concat(Object.keys(EXTRA)))];
+ const rs=await Promise.all(slugs.map(async s=>{try{const r=await get(`${NB}/${s}/news?limit=15`);if(!r.ok)return[];const j=await r.json();return(j.articles||[]).map(a=>({a,s}))}catch(e){return[]}}));
+ const seen=new Set(),out=[];
+ rs.flat().forEach(({a,s})=>{const u=a.links&&a.links.web&&a.links.web.href,t=a.headline;if(!u||!t)return;const k=String(a.id||t);if(seen.has(k))return;seen.add(k);
+  const im=(a.images||[]).find(x=>x.url&&/^https?:/.test(x.url));out.push({id:k,title:t,desc:a.description||"",img:im?im.url:"",url:u,ts:Date.parse(a.published||a.lastModified)||0,src:TT[s]||"⚽ Футбол"})});
+ out.sort((x,y)=>y.ts-x.ts);if(!out.length)throw new Unav("news");NL=out;newsT=Date.now();return NL}
+const byT=(a,b)=>a.utc<b.utc?-1:1;
+const stat=m=>{const s={STATUS_HALFTIME:"⏸ перерыв",STATUS_POSTPONED:"⚠️ перенесён",STATUS_CANCELED:"❌ отменён",STATUS_SUSPENDED:"⚠️ приостановлен",STATUS_DELAYED:"⚠️ задерживается"};
+ if(s[m.name])return["",s[m.name]];if(m.state=="in")return["live","🔴 "+(m.clock||"идёт")];if(m.state=="post")return["","✅ завершён"];
+ const d=new Date(m.utc)-Date.now();return d>=0&&d<=36e5?["soon","🔜 скоро"]:["","⏳ не начался"]};
+const score=m=>m.state=="pre"||m.hs==null||m.as==null?null:m.hs+":"+m.as;
+/* ---------- избранное ---------- */
+const fm=id=>S.matches.includes(id),ft=id=>!!id&&id in S.teams,nf=m=>Object.entries(S.teams).some(([k,v])=>k.startsWith("n:")&&(norm(v)==norm(m.home)||norm(v)==norm(m.away))),isF=m=>fm(m.id)||ft(m.hid)||ft(m.aid)||nf(m);
+function tM(id){const i=S.matches.indexOf(id);i<0?S.matches.push(id):S.matches.splice(i,1);save();return i<0}
+function tT(id,n){const on=!(id in S.teams);on?S.teams[id]=n:delete S.teams[id];save();return on}
+/* ---------- UI-хелперы ---------- */
+const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h},inis=n=>{const w=String(n||"?").replace(/[^\p{L}\p{N} ]/gu,"").trim().split(/\s+/);return(((w[0]||"?")[0])+(w[1]?w[1][0]:(w[0]||"")[1]||"")).toUpperCase()};
+const ini=n=>`<span class="ini" style="background:hsl(${hue(n)} 55% 42%)">${esc(inis(n))}</span>`;
+const crest=(u,n)=>u?`<span class="cr"><img src="${esc(u)}" data-n="${esc(n)}" loading="lazy" referrerpolicy="no-referrer"></span>`:ini(n);
+addEventListener("error",e=>{const i=e.target;if(i.tagName=="IMG"){if(!i.closest(".cr")){i.remove();return}const t=document.createElement("span");t.innerHTML=ini(i.dataset.n||"?");i.replaceWith(t.firstChild)}},true);
+function card(m){const[c,s]=stat(m),sc=score(m);
+ return`<button class="mc" data-a="match" data-id="${m.id}"><div class="t"><span>${esc(m.lg)}</span><span class="pill ${c}">${s}</span></div>
+ <div class="b"><div class="tm">${crest(m.hl,m.home)}<span>${esc(m.home)}</span></div>
+ <div class="mid">${sc?`<div class="sc">${sc}</div><div class="dd">${dlabel(m.utc)} · ${hhmm(m.utc)}</div>`:`<div class="hm">${hhmm(m.utc)}</div><div class="dd">${dlabel(m.utc)}</div>`}</div>
+ <div class="tm">${crest(m.al,m.away)}<span>${esc(m.away)}</span></div></div>${m.venue?`<div class="v">🏟 ${esc(m.venue)}</div>`:""}${isF(m)?'<span class="st">⭐</span>':""}</button>`}
+const hero=(t,s,r="")=>`<div class="hero"><div><h1>${t}</h1><p>${s}</p></div>${r}</div>`,
+ empty=(i,t)=>`<div class="empty"><i>${i}</i>${t}</div>`,
+ rf='<button class="ib" data-a="refresh">🔄</button>',bk='<button class="ib" data-a="back">‹</button>';
+function note(){const p=JSON.stringify(payload()),ok=S.sync==hs(p);
+ return`<div class="note"><b>🔔 Уведомления в Telegram</b><p>Напоминания, голы и замены присылает бот. Отправьте ему своё избранное.</p><p class="${ok?"ok":"wr"}">${ok?"✅ Синхронизировано":"⚠️ Есть несинхронизированные изменения"}</p><button class="btn p" data-a="sync">Включить / обновить уведомления</button></div>`}
+const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h>>>0)};
+const payload=()=>({v:1,tz:S.tz==null?dev()/60:S.tz,matches:S.matches,teams:S.teams});
+function toast(t){const e=$("#toast");e.textContent=t;e.className="s";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2200)}
+/* ---------- каталог команд ---------- */
+let CAT=null;
+const DBG={};
+async function teamsOf(slug){const m=new Map(),d=DBG[slug]={api:0,sb:0,err:""};
+ try{for(const q of["?limit=1000",""]){const r=await get(`${BASE}/${slug}/teams${q}`);if(!r.ok){d.err="HTTP "+r.status;continue}
+ ((await r.json()).sports||[]).forEach(s=>(s.leagues||[]).forEach(l=>(l.teams||[]).forEach(t=>{t=t.team||t;if(t.id)m.set(String(t.id),{id:String(t.id),name:t.shortDisplayName||t.displayName||"?",full:t.displayName||"",logo:logoOf(t)})})));if(m.size)break}}catch(e){d.err=String(e.message||e)}
+ d.api=m.size;
+ try{(await league(slug)).forEach(x=>[[x.hid,x.home,x.hl],[x.aid,x.away,x.al]].forEach(([i,n,l])=>i&&!m.has(i)&&m.set(i,{id:i,name:n,full:n,logo:l})));d.sb=m.size-d.api}catch(e){d.err+=" матчи: "+String(e.message||e)}
+ return[...m.values()]}
+const ST={
+EN:"Arsenal,Aston Villa,Bournemouth,Brentford,Brighton & Hove Albion|Brighton,Burnley,Chelsea,Crystal Palace,Everton,Fulham,Leeds United|Leeds,Liverpool,Manchester City|Man City,Manchester United|Man United|Man Utd,Newcastle United|Newcastle,Nottingham Forest|Nottm Forest,Sunderland,Tottenham Hotspur|Tottenham|Spurs,West Ham United|West Ham,Wolverhampton Wanderers|Wolves",
+ES:"Alavés|Alaves,Athletic Club|Athletic Bilbao,Atlético Madrid|Atletico Madrid,Barcelona,Celta Vigo|Celta,Elche,Espanyol,Getafe,Girona,Levante,Mallorca,Osasuna,Rayo Vallecano,Real Betis|Betis,Real Madrid,Real Oviedo|Oviedo,Real Sociedad,Sevilla,Valencia,Villarreal",
+DE:"Bayern Munich|Bayern München|Bayern,Borussia Dortmund|Dortmund,RB Leipzig,Bayer Leverkusen|Leverkusen,Eintracht Frankfurt|Frankfurt,VfB Stuttgart|Stuttgart,SC Freiburg|Freiburg,VfL Wolfsburg|Wolfsburg,Borussia Mönchengladbach|Gladbach|Monchengladbach,TSG Hoffenheim|Hoffenheim,Werder Bremen,Mainz 05|Mainz,FC Augsburg|Augsburg,Union Berlin,FC Köln|Köln|Cologne,FC St. Pauli|St. Pauli,Hamburger SV|Hamburg,1. FC Heidenheim|Heidenheim",
+IT:"Atalanta,Bologna,Cagliari,Como,Cremonese,Fiorentina,Genoa,Hellas Verona|Verona,Inter Milan|Inter|Internazionale,Juventus,Lazio,Lecce,AC Milan|Milan,Napoli,Parma,Pisa,Roma|AS Roma,Sassuolo,Torino,Udinese",
+FR:"Angers,Auxerre,Brest,Le Havre,Lens,Lille,Lorient,Lyon|Olympique Lyonnais,Marseille|Olympique de Marseille,Metz,Monaco,Nantes,Nice,Paris FC,Paris Saint-Germain|PSG,Rennes|Stade Rennais,Strasbourg,Toulouse"};
+async function catalog(){if(CAT)return CAT;try{const c=JSON.parse(localStorage.getItem("mtc3")||"null");if(c&&c.u>Date.now())return CAT=c.l}catch(e){}
+ const sl=Object.values(CO).map(c=>c[1]).concat(CUPS,NAT),r=await Promise.allSettled(sl.map(teamsOf)),d={};sl.forEach((s,i)=>d[s]=r[i].status=="fulfilled"?r[i].value:[]);
+ const k=(a,b)=>a.name.localeCompare(b.name),nat={},L={},dom=new Set();
+ NAT.forEach(s=>d[s].forEach(t=>nat[t.id]||(nat[t.id]={...t,nat:1})));const nm={};Object.values(nat).forEach(t=>{nm[t.name.toLowerCase()]=t;nm[t.full.toLowerCase()]=t});
+ for(const c in CO){const cl=d[CO[c][1]].slice().sort(k);cl.forEach(t=>dom.add(t.id));const n=nm[CO[c][2].toLowerCase()];L[c]=(n?[n]:[]).concat(cl)}
+ const cu={};CUPS.forEach(s=>d[s].forEach(t=>dom.has(t.id)||cu[t.id]||(cu[t.id]=t)));L.EU=Object.values(cu).sort(k);L.NT=Object.values(nat).sort(k);
+ const dynOk=Object.keys(CO).every(c=>L[c].length>0),pool=new Map();
+ Object.values(L).forEach(a=>a.forEach(t=>{pool.set(norm(t.name),t);if(t.full)pool.set(norm(t.full),t)}));
+ for(const c in CO){const used=new Set(),out=[],nt=L[c].find(t=>t.nat)||{id:"n:"+norm(CO[c][2]),name:CO[c][2],nat:1};
+  ST[c].split(",").forEach(e=>{const al=e.split("|"),t=al.map(a=>pool.get(norm(a))).find(Boolean);if(t&&!t.nat){used.add(t.id);out.push(t)}else out.push({id:"n:"+norm(al[0]),name:al[0],nat:0})});
+  L[c].forEach(t=>!t.nat&&!used.has(t.id)&&out.push(t));out.sort(k);L[c]=[nt,...out]}
+ if(!dynOk)return L;try{localStorage.setItem("mtc3",JSON.stringify({u:Date.now()+432e5,l:L}))}catch(e){}return CAT=L}
+/* ---------- составы ---------- */
+const sumC=new Map();
+async function lineups(m){const c=sumC.get(m.id);if(c&&c.u>Date.now())return c.v;const r=await get(`${BASE}/${m.slug}/summary?event=${m.id}`);if(!r.ok)throw Error();
+ const v=((await r.json()).rosters||[]).map(x=>({id:String((x.team||{}).id||""),ha:x.homeAway,f:typeof x.formation=="object"&&x.formation?x.formation.summary:x.formation,
+ p:(x.roster||[]).map(p=>({n:(p.athlete||{}).displayName||(p.athlete||{}).fullName||"?",j:p.jersey||"",st:!!p.starter,pos:((p.position||{}).abbreviation||"").toUpperCase(),pn:((p.position||{}).displayName||"").toLowerCase(),pl:parseInt(p.formationPlace)||99}))}));
+ sumC.set(m.id,{u:Date.now()+3e4,v});return v}
+function role(p){const a=p.pos,n=p.pn;if(a[0]=="G"||n.includes("goalkeeper"))return"G";if(n.includes("defen")||n.includes("back"))return"D";if(n.includes("midfield"))return"M";if(/forward|striker|wing/.test(n))return"F";
+ if(/^(DM|CM|AM|LM|RM|M)/.test(a))return"M";if(/^(CD|CB|LB|RB|LWB|RWB|SW|D)/.test(a))return"D";if(/^(CF|LF|RF|ST|SS|LW|RW|F)/.test(a))return"F";return"X"}
+const RT={G:"🧤 Вратарь",D:"🛡 Защита",M:"⚙️ Полузащита",F:"⚡ Нападение",X:"👤 Игроки"};
+function lineHtml(m,L,side){const r=L.find(x=>x.id==(side=="h"?m.hid:m.aid))||L.find(x=>x.ha==(side=="h"?"home":"away"));
+ if(!r||!r.p.length)return empty("🫥","Состав пока не объявлен.<br>Обычно он появляется незадолго до начала матча.");
+ const st=r.p.filter(p=>p.st).sort((a,b)=>a.pl-b.pl),sb=r.p.filter(p=>!p.st),g={};st.forEach(p=>(g[role(p)]=g[role(p)]||[]).push(p));
+ const pl=a=>`<div class="pl">${a.map(p=>`<div><b>${esc(p.j)}</b>${esc(p.n)}</div>`).join("")}</div>`;
+ return(r.f?`<div class="sect">🧩 Схема ${esc(r.f)}</div>`:"")+Object.keys(RT).filter(k=>g[k]).map(k=>`<div class="sect">${RT[k]}</div>`+pl(g[k])).join("")+(sb.length?`<div class="sect">${st.length?"🪑 Запасные":"👥 Заявка"}</div>`+pl(sb):"")}
+/* ---------- экраны ---------- */
+const sk='<div class="sk"></div>'.repeat(3);
+const V={
+async today(){const d=sh(Date.now()),k=day(d),ms=(await all()).filter(m=>day(sh(m.utc))==k).sort(byT),g={};ms.forEach(m=>(g[m.lg]=g[m.lg]||[]).push(m));
+ return{h:hero("🔥 Сегодня",`🗓 ${WD[d.getUTCDay()]}, ${p2(d.getUTCDate())}.${p2(d.getUTCMonth()+1)} · ${tzl()}`,rf)+(ms.length?Object.keys(g).map(l=>`<div class="sect">${esc(l)}</div>`+g[l].map(card).join("")).join(""):empty("😴","Сегодня матчей нет")),auto:6e4}},
+async leagues(){return{h:hero("Турниры","Выберите турнир")+`<div class="grid">${LG.map(l=>`<button class="tile" data-a="lg" data-k="${l[0]}"><i>${l[2].split(" ")[0]}</i>${l[2].split(" ").slice(1).join(" ")}</button>`).join("")}<button class="tile" data-a="rating"><i>⚡️</i>Рейтинг</button></div>`}},
+async news(){const top=hero("📰 Новости","Всё о футболе · ESPN",rf);let L;
+ try{L=await newsList()}catch(e){return{h:top+empty("😕","Не удалось загрузить новости")+'<button class="btn p" data-a="refresh">🔄 Повторить</button>'}}
+ const sl=L.slice(0,newsN);await Promise.all(sl.map(trItem));
+ return{h:top+sl.map((a,i)=>`<button class="nw${i?"":" big"}" data-a="art" data-i="${i}">${a.img?`<img src="${esc(a.img)}" loading="lazy" referrerpolicy="no-referrer">`:""}<div class="nb"><span class="nt">${esc(ago(a.ts))} · ${esc(a.src)}</span><b>${esc(a.tt||a.title)}</b><p>${esc(a.td||a.desc)}</p></div></button>`).join("")+(L.length>newsN?'<button class="btn p" data-a="more">Показать ещё</button>':""),auto:3e5}},
+async article(c){const n=NL.length;if(!n)return{h:hero("📰 Новость","",bk)+empty("🫥","Откройте новость из ленты")};
+ const i=((c.i%n)+n)%n;c.i=i;const a=NL[i];await trItem(a);
+ return{h:hero("📰 Новость",`${i+1} из ${n}`,bk)+`<div class="art">${a.img?`<img src="${esc(a.img)}" referrerpolicy="no-referrer">`:""}<span class="nt">${esc(ago(a.ts))} · ${esc(a.src)}</span><h2>${esc(a.tt||a.title)}</h2><p>${esc(a.td||a.desc)}</p><button class="btn p" data-a="open" data-u="${esc(a.url)}">Читать полностью на ESPN</button></div><div class="pg"><button class="ib" data-a="na" data-d="-1">◀️</button><span>${i+1} / ${n}</span><button class="ib" data-a="na" data-d="1">▶️</button></div><p class="dd" style="text-align:center">Листайте свайпом влево и вправо</p>`}},
+async rating(){return{h:hero("⚡️ Рейтинг","Выберите лигу",bk)+RK.map(([s,t])=>`<button class="row" data-a="rk" data-s="${s}"><b>${esc(t)}</b>›</button>`).join("")}},
+async table(c){const t=(RK.find(x=>x[0]==c.s)||[0,c.s])[1],top=hero(esc(t),"Турнирная таблица",bk+rf);let G;
+ try{G=await standings(c.s)}catch(e){return{h:top+empty("😕","Таблица пока недоступна"+(e instanceof Unav?"<br>Возможно, турнир сейчас не идёт":"")),auto:6e4}}
+ const hd='<div class="rk h"><span class="n">#</span><span></span><span>Команда</span><span class="x">И</span><span class="x">РМ</span><span class="x">О</span></div>',
+ n=v=>v==null||isNaN(v)?"–":String(Math.round(v)),d=v=>v==null||isNaN(v)?"–":v>0?"+"+Math.round(v):String(Math.round(v));
+ return{h:top+G.v.map(g=>(G.v.length>1&&g.name?`<div class="sect">${esc(g.name)}</div>`:"")+hd+g.rows.map(r=>`<div class="rk"${r.color?` style="--c:${r.color}"`:""}><span class="n">${n(r.rank)}</span>${crest(r.logo,r.name)}<span class="nm">${esc(r.name)}</span><span class="x">${n(r.gp)}</span><span class="x">${d(r.gd)}</span><span class="p">${n(r.pts)}</span></div>`).join("")).join("")+`<p class="dd" style="text-align:center;margin-top:12px">🕒 Обновлено ${hhmm(G.t)} · И — игры, РМ — разница мячей, О — очки</p>`,auto:6e4}},
+async league(c){const l=LG.find(x=>x[0]==c.k),mode=c.mode||"next",top=hero(l[2],tzl(),bk+rf);let ms;
+ try{ms=await multi(l[1])}catch(e){return{h:top+empty("😕","Сейчас нет данных по этому турниру")}}
+ const live=ms.filter(m=>m.state=="in").sort(byT),L=mode=="live"?live:mode=="done"?ms.filter(m=>m.state=="post").sort(byT).reverse().slice(0,15):live.concat(ms.filter(m=>m.state=="pre").sort(byT)).slice(0,15);
+ const tab=(k,t)=>`<button data-a="mode" data-m="${k}" class="${mode==k?"on":""}">${t}</button>`;
+ return{h:top+`<div class="seg">${tab("next","📅 Скоро")}${tab("live","🔴 Live"+(live.length?" "+live.length:""))}${tab("done","✅ Итоги")}</div>`+(L.length?L.map(card).join(""):empty("🫥",{next:"Ближайших матчей нет",live:"Сейчас никто не играет",done:"Результатов пока нет"}[mode])),auto:6e4}},
+async fav(){const ms=(await all()).filter(m=>(m.state=="pre"||m.state=="in")&&isF(m)).sort(byT),t=Object.entries(S.teams);
+ return{h:hero("⭐ Избранное","Матчи и команды, за которыми вы следите")+note()+`<div class="sect">Мои команды</div>`+(t.length?`<div class="chips">${t.map(([i,n])=>`<span class="chip">${esc(n)}<button data-a="rt" data-id="${i}">✕</button></span>`).join("")}</div>`:'<p class="dd">Пока нет команд</p>')+
+ `<button class="btn" data-a="add">➕ Добавить команду</button><div class="sect">Ближайшие матчи</div>`+(ms.length?ms.map(card).join(""):empty("😴","Нет матчей избранного")),auto:6e4}},
+async set(){return{h:hero("⚙️ Ещё","Настройки")+`<button class="row" data-a="tz"><b>🕒 Часовой пояс</b><span class="dd">${S.tz==null?"авто · ":""}${tzl()}</span></button>`+note()+'<p class="dd" style="text-align:center">MatchTime v7 · данные ESPN</p>'}},
+async tz(c){const n=Date.now(),b=(o)=>`<button data-a="tzset" data-v="${o}" class="${S.tz===o?"on":""}" style="${o==0?"grid-column:span 4":o>12?"grid-column:span 2":""}">${hhmm(n-off()*6e4+o*36e5)}<small>UTC${o<0?o:"+"+o}</small></button>`;
+ let h="";for(let o=-12;o<=14;o++)h+=b(o);return{h:hero("Выберите Ваше время","Нажмите на кнопку, где время совпадает с вашим",c.first?"":bk)+`<div class="tz">${h}</div><button class="btn" data-a="tzauto">📱 Как на устройстве (${tzl()}) — не менять</button>`}},
+async match(c){const m=MT.get(c.id);if(!m)return{h:hero("Матч","",bk)+empty("🤷","Матч не найден — обновите список")};c.t=c.t||"h";const[sc,s]=stat(m),r=score(m);
+ const big=(l,n)=>`<div class="tm big">${crest(l,n)}<span>${esc(n)}</span></div>`;
+ let L="";try{L=lineHtml(m,await lineups(m),c.t)}catch(e){L=empty("😕","Не удалось получить состав")}
+ return{h:hero(esc(m.lg),`<span class="pill ${sc}">${s}</span>`,bk)+`<div class="card" style="padding:18px 12px"><div class="mc" style="all:unset;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;width:100%">${big(m.hl,m.home)}<div class="mid">${r?`<div class="sc">${r}</div>`:`<div class="hm">${hhmm(m.utc)}</div>`}<div class="dd">${dlabel(m.utc)}</div></div>${big(m.al,m.away)}</div>${m.venue?`<div class="dd" style="text-align:center;margin-top:12px">🏟 ${esc(m.venue)}</div>`:""}</div>`+
+ `<button class="btn ${fm(m.id)?"":"p"}" data-a="fm" data-id="${m.id}">${fm(m.id)?"✅ Матч в избранном":"⭐ Следить за матчем"}</button>
+ <div class="grid">${[["h",m.hid,m.home],["a",m.aid,m.away]].map(([_,i,n])=>`<button class="btn" data-a="ft" data-id="${i}" data-n="${esc(n)}">${ft(i)?"✅":"☆"} ${esc(n)}</button>`).join("")}</div>
+ <div class="sect">📋 Состав</div><div class="seg"><button data-a="side" data-s="h" class="${c.t=="h"?"on":""}">${esc(m.home)}</button><button data-a="side" data-s="a" class="${c.t=="a"?"on":""}">${esc(m.away)}</button></div>`+L,auto:m.state=="in"?3e4:0}},
+async pick(){return{h:hero("➕ Добавить команду","Из какой страны команда?",bk)+Object.keys(CO).concat(Object.keys(OT)).map(k=>`<button class="row" data-a="co" data-c="${k}"><b>${CO[k]?CO[k][0]:OT[k]}</b>›</button>`).join("")+'<p class="dd" style="text-align:center">🌎 В странах первой строкой — сборная</p>'}},
+async country(c){let L;try{L=(await catalog())[c.c]}catch(e){return{h:hero("Команды","",bk)+empty("😕","Не удалось загрузить список команд")}}
+ const n=Math.max(1,Math.ceil(L.length/7)),p=((c.p||0)%n+n)%n;c.p=p;const t=CO[c.c]?CO[c.c][0]:OT[c.c];
+ return{h:hero(t,"Нажмите на команду — добавить или убрать",bk)+(L.length?L.slice(p*7,p*7+7).map(x=>`<button class="row" data-a="ct" data-id="${x.id}" data-n="${esc(x.name)}">${crest(x.logo,x.name)}<b>${esc(x.name)}${x.nat&&c.c!="NT"?" · сборная 🌎":""}</b>${ft(x.id)?"✅":"☆"}</button>`).join(""):empty("🫥","Команд пока нет")+'<button class="btn p" data-a="retry">🔄 Повторить</button><p class="dd">'+esc(Object.entries(DBG).map(([k,v])=>`${k}: список ${v.api}, матчи +${v.sb}${v.err?" ("+v.err+")":""}`).join(" · "))+'</p>')+
+ (n>1?`<div class="pg"><button class="ib" data-a="pg" data-d="-1">◀️</button><span>${p+1} / ${n}</span><button class="ib" data-a="pg" data-d="1">▶️</button></div>`:"")}}};
+/* ---------- навигация ---------- */
+let tab="today",stack=[],id=0,timer;
+const TABS=[["today","🔥","Сегодня"],["leagues","🏆","Турниры"],["fav","⭐","Избранное"],["news","📰","Новости"],["set","⚙️","Ещё"]];
+async function draw(silent){const my=++id;clearInterval(timer);const c=stack[stack.length-1]||{v:tab},top=!stack.length;
+ $("#nav").style.display=top?"flex":"none";$("#nav").innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${tab==t[0]?"on":""}"><i>${t[1]}</i>${t[2]}</button>`).join("");
+ if(tg&&tg.BackButton)stack.length&&!c.first?tg.BackButton.show():tg.BackButton.hide();
+ const y=scrollY;if(!silent)$("#v").innerHTML=sk;let r;try{r=await V[c.v](c)}catch(e){r={h:empty("😕","Не удалось получить данные")}}
+ if(my!=id)return;$("#v").innerHTML=r.h;scrollTo(0,silent?y:0);if(r.auto)timer=setInterval(()=>draw(true),r.auto)}
+const cur=()=>stack[stack.length-1],go=o=>{stack.push(o);draw()},bak=()=>{if(stack.length&&!cur().first){stack.pop();draw()}};
+if(tg&&tg.BackButton)tg.BackButton.onClick(bak);
+const A={
+tab:d=>{tab=d.t;stack=[];draw()},art:d=>go({v:"article",i:+d.i}),more:()=>{newsN+=15;draw(true)},na:d=>{const c=cur();if(c&&c.v=="article"){c.i+=+d.d;draw()}},
+open:d=>{const u=d.u;if(!/^https:\/\//.test(u))return;try{tg&&tg.openLink?tg.openLink(u):window.open(u,"_blank")}catch(e){window.open(u,"_blank")}},back:bak,refresh:()=>{cache.clear();sumC.clear();stC.clear();NL=[];draw()},rating:()=>go({v:"rating"}),rk:d=>go({v:"table",s:d.s}),lg:d=>go({v:"league",k:d.k}),mode:d=>{cur().mode=d.m;draw()},
+match:d=>go({v:"match",id:d.id}),side:d=>{cur().t=d.s;draw(true)},fm:d=>{toast(tM(d.id)?"⭐ Матч добавлен":"Убрано из избранного");draw(true)},
+ft:d=>{if(d.id){toast(tT(d.id,d.n)?"⭐ Команда добавлена":"Команда убрана");draw(true)}},rt:d=>{tT(d.id);draw(true)},add:()=>go({v:"pick"}),co:d=>go({v:"country",c:d.c,p:0}),
+pg:d=>{cur().p+=+d.d;draw(true)},ct:d=>{toast(tT(d.id,d.n)?"⭐ Команда добавлена":"Команда убрана");draw(true)},tz:()=>go({v:"tz"}),retry:()=>{CAT=null;try{localStorage.removeItem("mtc3")}catch(e){}draw()},
+tzset:d=>{S.tz=+d.v;S.asked=true;save();toast("✅ Часовой пояс: "+tzl());stack=[];draw()},tzauto:()=>{S.tz=null;S.asked=true;save();stack=[];draw()},
+sync:()=>{if(!tg||!tg.initData)return toast("Откройте приложение из Telegram");
+ if(tg.initDataUnsafe&&tg.initDataUnsafe.query_id)return tg.showAlert("Чтобы отправить избранное боту, откройте приложение кнопкой «📱 Открыть приложение» внизу чата с ботом (команда /start).");
+ const j=JSON.stringify(payload());if(new Blob([j]).size>4000)return toast("Слишком много избранного (больше 4 КБ)");S.sync=hs(j);save();tg.sendData(j)}};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el)return;try{tg&&tg.HapticFeedback.impactOccurred("light")}catch(x){}A[el.dataset.a](el.dataset)});
+let tx=0,ty=0;document.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",e=>{const c=cur();if(!c||c.v!="article")return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))A.na({d:dx<0?1:-1})},{passive:true});
+const fail=m=>{try{$("#v").innerHTML=empty("😕","Ошибка приложения:<br><code>"+esc(m)+"</code>")+'<button class="btn p" onclick="location.reload()">🔄 Перезапустить</button>'}catch(x){}};
+addEventListener("error",e=>{if(e.target===window)fail(e.message)});addEventListener("unhandledrejection",e=>fail(String(e.reason&&e.reason.message||e.reason)));
+if(!S.asked)stack=[{v:"tz",first:true}];draw();
+</script></body></html>
